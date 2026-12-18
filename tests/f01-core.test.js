@@ -57,6 +57,15 @@ test('CA1 — evento válido nasce rascunho e entradas inválidas são rejeitada
       price: '0',
     });
     assert.equal(zeroPrice.status, 422);
+
+    const negative = await organizer.postForm('/organizer/events/new', {
+      name: 'Negativo',
+      startsAt: futureDate(),
+      venue: 'Bar',
+      capacity: '-1',
+      price: '-10',
+    });
+    assert.equal(negative.status, 422);
   } finally {
     await app.close();
   }
@@ -80,6 +89,11 @@ test('CA2 — rascunho fica fora da vitrine e da API; publicado aparece', async 
 
     showcase = await visitor.text('/');
     assert.match(showcase.body, /Evento de Visibilidade/);
+
+    const management = await organizer.text(`/organizer/events/${event.id}`);
+    assert.equal(management.response.status, 200);
+    assert.match(management.body, /Evento de Visibilidade/);
+    assert.match(management.body, new RegExp(event.id));
 
     list = await api(app.base, '/api/partner/events');
     listBody = await list.json();
@@ -149,6 +163,36 @@ test('CA4 — organizador B não vê o evento de A; participante e visitante nã
     const visitor = app.client();
     const visitorHome = await visitor.get('/organizer');
     assert.equal(visitorHome.status, 403);
+  } finally {
+    await app.close();
+  }
+});
+
+test('CA6 — participante cria conta, entra, vê a própria sessão e sai', async () => {
+  const app = await startApp();
+  try {
+    const visitor = app.client();
+    const email = `novo-${Date.now()}@example.com`;
+    const signup = await visitor.postForm('/signup', {
+      name: 'Nova Participante',
+      email,
+      password: 'segredo123',
+    });
+    assert.equal(signup.status, 303);
+
+    const home = await visitor.text('/');
+    assert.equal(home.response.status, 200);
+    assert.match(home.body, /Nova Participante/);
+
+    const logout = await visitor.postForm('/logout', {});
+    assert.equal(logout.status, 303);
+    const afterLogout = await visitor.text('/');
+    assert.doesNotMatch(afterLogout.body, /Nova Participante/);
+
+    const badLogin = await visitor.postForm('/login', { email, password: 'errada' });
+    assert.equal(badLogin.status, 401);
+    const goodLogin = await visitor.postForm('/login', { email, password: 'segredo123' });
+    assert.equal(goodLogin.status, 303);
   } finally {
     await app.close();
   }
