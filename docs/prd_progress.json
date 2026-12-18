@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "features": {
+    "F01": {
+      "name": "Núcleo de eventos, contas e isolamento",
+      "priority": 1,
+      "wave": 1,
+      "dependencies": [],
+      "status": "pending",
+      "cycles": 0,
+      "updated_at": "2026-12-17"
+    },
+    "F02": {
+      "name": "Compra assíncrona, lotação e \"Meus ingressos\"",
+      "priority": 1,
+      "wave": 2,
+      "dependencies": [
+        "F01"
+      ],
+      "status": "pending",
+      "cycles": 0,
+      "updated_at": "2026-12-17"
+    },
+    "F03": {
+      "name": "API de parceiros",
+      "priority": 1,
+      "wave": 3,
+      "dependencies": [
+        "F01",
+        "F02"
+      ],
+      "status": "pending",
+      "cycles": 0,
+      "updated_at": "2026-12-17"
+    },
+    "F04": {
+      "name": "Check-in e painel do evento",
+      "priority": 1,
+      "wave": 3,
+      "dependencies": [
+        "F01",
+        "F02"
+      ],
+      "status": "pending",
+      "cycles": 0,
+      "updated_at": "2026-12-17"
+    },
+    "F05": {
+      "name": "Cancelamento em cascata",
+      "priority": 1,
+      "wave": 4,
+      "dependencies": [
+        "F02",
+        "F04"
+      ],
+      "status": "pending",
+      "cycles": 0,
+      "updated_at": "2026-12-17"
+    }
+  }
+}

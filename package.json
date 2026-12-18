@@ -1,0 +1,17 @@
+{
+  "name": "catraca",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Catraca MVP — venda de ingressos para eventos pequenos, construído em modo agente com Spec Witness.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/",
+    "lint": "node scripts/lint.mjs",
+    "gates": "npm run lint && npm test",
+    "seed": "node scripts/seed-cli.mjs"
+  }
+}

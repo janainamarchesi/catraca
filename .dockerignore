@@ -1,0 +1,9 @@
+.git
+.gitignore
+data
+node_modules
+tests
+specs
+docs
+*.md
+*.log

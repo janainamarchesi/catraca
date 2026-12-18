@@ -1,0 +1,73 @@
+{
+  "$comment": "Configuração do Chain of Custody para o pacote Catraca. A fonte é a transcrição normalizada do brief; o código entra como fonte CODIGO.",
+
+  "docs": {
+    "required": ["docs/PRD.md", "docs/TRACKER.md"],
+    "optional": ["docs/RFC.md", "docs/FDD.md"],
+    "adrDir": "docs/adrs",
+    "adrPattern": "^ADR-\\d{3}-[a-z0-9-]+\\.md$",
+    "adrMin": 5,
+    "adrMax": 8,
+    "adrRequiredSections": ["Status", "Contexto", "Decis", "Alternativas", "Consequ"],
+    "readme": "README.md",
+    "sections": {
+      "outOfScope": "Fora de escopo",
+      "openQuestions": "Quest[oõ]es em aberto",
+      "observability": "Observabilidade",
+      "integration": "Integra"
+    },
+    "markers": {
+      "scopeCategories": "descartad[oa]s?|adiad[oa]s?|em aberto",
+      "risk": "Probabilidade|Impacto",
+      "tradeoff": "Trade-off|Tradeoff",
+      "request": "Request|Entrada",
+      "response": "Response|Sa[ií]da",
+      "obsLogs": "log",
+      "obsMetrics": "m[eé]trica",
+      "obsTracing": "tracing|rastreamento|trace"
+    }
+  },
+
+  "source": {
+    "file": "docs/design/SOURCE.md",
+    "locatorPattern": "^\\[([A-Z0-9-]+)\\]\\s+(.+?)\\s*$",
+    "locatorFormat": "[Âncora] Falante"
+  },
+
+  "tracker": {
+    "header": "| ID | Documento | Tipo | Conteúdo (resumo) | Fonte | Localização |",
+    "allowedSources": ["BRIEF", "CODIGO"],
+    "codeSourceLabel": "CODIGO",
+    "minCodeRows": 5,
+    "minTranscriptPct": 70,
+    "locatorPattern": "\\[([A-Z0-9-]+)\\]\\s*([^;()`\\n]+)"
+  },
+
+  "code": {
+    "pathPatterns": [
+      "src/[A-Za-z0-9_/.-]+\\.js",
+      "tests/[A-Za-z0-9_/.-]+\\.js",
+      "scripts/[A-Za-z0-9_/.-]+\\.js"
+    ],
+    "newPathAllowlist": []
+  },
+
+  "minimums": {
+    "prd": { "functionalRequirements": 8, "outOfScope": 2, "risks": 2 },
+    "rfc": { "alternatives": 2, "openQuestions": 2, "adrLinks": 2 },
+    "fdd": { "requestExamples": 4, "responseExamples": 4, "errorPrefix": "CATRACA_" },
+    "readme": { "codeBlocks": 2 }
+  },
+
+  "origin": {
+    "column": null,
+    "sourceValue": "SOURCE",
+    "derivedValue": "DERIVED"
+  },
+
+  "immutable": {
+    "allowOnly": ["docs/", "README.md"],
+    "baseRef": null,
+    "gitBinary": "git"
+  }
+}

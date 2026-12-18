@@ -1,0 +1,19 @@
+services:
+  catraca:
+    build:
+      context: .
+    container_name: catraca-app
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      PORT: "3000"
+      DATA_DIR: "/app/data"
+      PARTNER_API_KEY: "${PARTNER_API_KEY:-catraca-partner-key}"
+      SESSION_SECRET: "${SESSION_SECRET:-catraca-dev-session-secret}"
+      GATEWAY_TIME_SCALE: "${GATEWAY_TIME_SCALE:-1}"
+    volumes:
+      - catraca-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  catraca-data:
