@@ -17,7 +17,7 @@ O organizador precisa liberar a entrada e enxergar os números do evento. Uma me
 
 **Objective** — Implementar o check-in com a precedência exata de R10 e o painel com as definições de R12, sempre restritos ao organizador dono.
 
-**Non-Objective** — Não implementa cancelamento (F05), não altera a compra e não cria um segundo cálculo de ocupação; o painel lê o mesmo estado dos ingressos.
+**Non-Objective** — Não implementa cancelamento (F05), não altera a compra e não cria um segundo cálculo de ocupação; o painel lê o mesmo estado dos ingressos. Os estados `cancelled` e `refunded` usados em CA1/CA2 são produzidos por F05; a verificação dessas partes é feita na main, depois da wave 4, ou com fixtures diretos no store. O painel soma `ticket.priceCents`, o preço gravado na compra (R12).
 
 ---
 
@@ -64,11 +64,11 @@ O organizador precisa liberar a entrada e enxergar os números do evento. Uma me
 
 ## 7. Acceptance Criteria
 
-- [ ] **CA1** — O check-in exibe a mensagem exata da primeira condição verdadeira de R10: "Ingresso inválido para este evento", "Evento cancelado", "Ingresso não confirmado", "Ingresso já utilizado" ou "Entrada liberada".
-- [ ] **CA2** — O painel mostra Confirmados (incluindo os que passaram pelo check-in), Pendentes, Check-ins, Vagas disponíveis, Receita pelo preço de cada compra e Estornados, batendo com o estado dos ingressos.
-- [ ] **CA3** — O check-in e o painel só estão disponíveis ao organizador dono do evento.
-- [ ] **CA4** — Um check-in bem-sucedido marca checkedIn e incrementa Check-ins, mantendo o ingresso em Confirmados.
-- [ ] **CA5** — O organizador dono do evento criado em F01 usa check-in e painel; outro organizador recebe negação ou inexistência.
+- [ ] **CA1** — O check-in exibe a mensagem exata da primeira condição verdadeira de R10: código inexistente ou de outro evento → "Ingresso inválido para este evento"; evento cancelado → "Evento cancelado"; ingresso não confirmado → "Ingresso não confirmado"; já utilizado → "Ingresso já utilizado"; caso contrário → "Entrada liberada".
+- [ ] **CA2** — O painel mostra Confirmados (incluindo os que passaram pelo check-in), Pendentes, Check-ins, Vagas disponíveis, Receita pelo preço gravado em cada compra e Estornados, batendo com o estado dos ingressos.
+- [ ] **CA3** — O check-in e o painel só estão disponíveis ao organizador dono do evento: outro organizador recebe 404; participante e visitante recebem 403.
+- [ ] **CA4** — Um check-in bem-sucedido marca checkedIn (verificável na consulta do ingresso) e incrementa Check-ins, mantendo o ingresso em Confirmados.
+- [ ] **CA5** — O organizador dono do evento criado em F01 usa check-in e painel; outro organizador recebe 404 no painel e no check-in.
 - [ ] **CA6** — Um ingresso confirmado em F02 pode ser usado no check-in de F04 e conta em Confirmados e Check-ins.
 
 ---

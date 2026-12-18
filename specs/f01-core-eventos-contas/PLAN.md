@@ -43,10 +43,10 @@
 - Create: `tests/f01-core.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `createStore(dataDir)` (`src/store.js`), `loadConfig()` (`src/config.js`); nas tasks seguintes, `currentUser(req, store, config)` (`src/auth.js`) e `getOwnedEvent(store, eventId, organizerId)` (`src/domain.js`).
 - Produces: createStore(dataDir), seed(store), usuários orgA/orgB/participante
 
-**Acceptance criterion covered**: `CA1`
+**Acceptance criterion covered**: infraestrutura (nenhum critério isolado; habilita CA1–CA6)
 
 - [ ] **Step 1 — write the failing test**
   Adicionar em `tests/helpers.js` um caso com o nome do critério e os valores exatos da spec.
@@ -65,13 +65,13 @@
 - Create: `src/auth.js`
 - Create: `src/http.js`
 - Create: `src/web.js`
-- Create: `tests/f01-core.test.js`
+- Modify: `tests/f01-core.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `createStore(dataDir)` (`src/store.js`), `loadConfig()` (`src/config.js`); nas tasks seguintes, `currentUser(req, store, config)` (`src/auth.js`) e `getOwnedEvent(store, eventId, organizerId)` (`src/domain.js`).
 - Produces: hashPassword, verifyPassword, signSession, readSession, requireRole
 
-**Acceptance criterion covered**: `CA4`
+**Acceptance criterion covered**: `CA6`
 
 - [ ] **Step 1 — write the failing test**
   Adicionar em `tests/f01-core.test.js` um caso com o nome do critério e os valores exatos da spec.
@@ -88,15 +88,15 @@
 
 **Files**
 - Create: `src/domain.js`
-- Create: `src/web.js`
+- Modify: `src/web.js`
 - Create: `src/server.js`
-- Create: `tests/f01-core.test.js`
+- Modify: `tests/f01-core.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `createStore(dataDir)` (`src/store.js`), `loadConfig()` (`src/config.js`); nas tasks seguintes, `currentUser(req, store, config)` (`src/auth.js`) e `getOwnedEvent(store, eventId, organizerId)` (`src/domain.js`).
 - Produces: createEvent, updateEvent, publishEvent, getOwnedEvent, listShowcase
 
-**Acceptance criterion covered**: `CA1`, `CA2`, `CA3`, `CA5`
+**Acceptance criterion covered**: `CA1`, `CA2`, `CA3`, `CA4`, `CA5`
 
 - [ ] **Step 1 — write the failing test**
   Adicionar em `tests/f01-core.test.js` um caso com o nome do critério e os valores exatos da spec.
@@ -108,6 +108,18 @@
   `npm test` → expected: PASS no caso novo e sem regressão.
 - [ ] **Step 5 — commit**
   `git commit -m "feat(f01): domínio de evento e área do organizador (TICKET-F01)"`
+
+### Task 4 — registrar changelog e evidência
+
+**Files**
+- Create: `specs/f01-core-eventos-contas/evaluation/`
+- Modify: `CHANGELOG.md`
+
+**Acceptance criteria covered**: todos os critérios desta spec (evidência de gate).
+
+- [ ] Rodar `npm run gates` e registrar a saída no relatório de avaliação.
+- [ ] Atualizar `CHANGELOG.md` com o ticket e o commit da feature.
+- [ ] Commitar: `docs(f01-core-eventos-contas): changelog e evidência (TICKET-F01)`.
 
 ---
 
@@ -128,4 +140,5 @@
 - **One task at a time.** Do not start task 2 before task 1 is green.
 - **Commit per phase**, Conventional Commits with `(TICKET-F01)`.
 - **The agent does not merge.** Opens the MR; merge is a human decision.
+- **Ordem das tasks é uma dependência real.** A task 1 é infraestrutura; o critério que ela habilita é provado pelo teste nomeado no §8 quando as tasks seguintes montam a rota. O commit de cada task é verde para o escopo que ela entrega.
 - If a gate fails, fix the cause — do not adjust the test to pass.

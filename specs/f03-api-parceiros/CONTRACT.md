@@ -48,13 +48,13 @@
 
 | Criterion (verbatim from the spec) | Covered by |
 |---|---|
-| GET /api/partner/events retorna apenas eventos publicados e não cancelados, com id, name, startsAt, priceCents e availableSeats conforme R05. | `tests/f03-partner.test.js::CA1` |
-| POST /api/partner/events/{eventId}/purchases retorna 202 com ticketId, code e status pending; a ordem dos erros é 401, depois 422, depois 404, depois 409. | `tests/f03-partner.test.js::CA2` |
-| GET /api/partner/tickets/{ticketId} retorna status e checkedIn; um id inexistente responde 404 com ticket_not_found. | `tests/f03-partner.test.js::CA3` |
-| Compras pela API contam na lotação, no painel, no check-in e no cancelamento exatamente como as da vitrine. | `tests/f03-partner.test.js::CA4` |
+| GET /api/partner/events responde 200 com um array JSON contendo apenas eventos publicados e não cancelados; cada item tem id, name, startsAt, priceCents e availableSeats conforme R05. | `tests/f03-partner.test.js::CA1` |
+| POST /api/partner/events/{eventId}/purchases recebe `{"buyerEmail","cardNumber"}` e retorna 202 com `{"ticketId","code","status":"pending"}`; os erros são 401 `{"error":"unauthorized"}`, 422 `{"error":"invalid_request"}`, 404 `{"error":"event_not_available"}` e 409 `{"error":"sold_out"}`, nessa ordem de verificação. | `tests/f03-partner.test.js::CA2` |
+| GET /api/partner/tickets/{ticketId} responde 200 com ticketId, code, eventId, status e checkedIn; um id inexistente responde 404 com `{"error":"ticket_not_found"}`. | `tests/f03-partner.test.js::CA3` |
+| Quando F04/F05 estão presentes na main, compras pela API contam na lotação, no painel, no check-in e no cancelamento exatamente como as da vitrine. | `tests/f03-partner.test.js::CA4` |
 | Sem X-Api-Key ou com chave inválida, as três rotas respondem 401 com unauthorized. | `tests/f03-partner.test.js::CA5` |
 | Um evento publicado por F01 aparece em GET /api/partner/events com availableSeats; um rascunho e um cancelado não aparecem. | `tests/f03-partner.test.js::CA6` |
-| Uma compra feita pela API usa o motor de F02: ocupa vaga, respeita sold_out e é visível no painel, no check-in e no cancelamento. | `tests/f03-partner.test.js::CA7` |
+| Uma compra feita pela API usa o motor de F02: ocupa vaga, respeita sold_out e, quando F04/F05 estão na main, é visível no painel, no check-in e no cancelamento. | `tests/f03-partner.test.js::CA7` |
 
 **Hard gate**: if any acceptance criterion has no coverage, nothing is saved.
 
@@ -66,10 +66,21 @@
 
 - **id**: `BE-F03-01`
 - **given**: evento publicado com 1 vaga
-- **when**: POST /api/partner/events/{id}/purchases com X-Api-Key válida
+- **when**: POST /api/partner/events/{id}/purchases com `X-Api-Key` válida e corpo `{"buyerEmail":"ana@example.com","cardNumber":"4000000000000001"}`
 - **then**:
-  - 202 com ticketId, code e status pending
+  - a resposta é 202 com `{"ticketId":"tkt_...","code":"...","status":"pending"}`
   - availableSeats cai para 0
+- **evidence**: `tests/f03-partner.test.js::CA2`
+
+### Request and response
+
+- **id**: `BE-F03-03`
+- **given**: um evento publicado e sem vaga, e um eventId inexistente
+- **when**: POST de compra com corpo inválido, depois válido em id inexistente, depois válido no evento esgotado
+- **then**:
+  - corpo inválido → 422 `{"error":"invalid_request"}`
+  - id inexistente → 404 `{"error":"event_not_available"}`
+  - sem vaga → 409 `{"error":"sold_out"}`
 - **evidence**: `tests/f03-partner.test.js::CA2`
 
 ### Request and response

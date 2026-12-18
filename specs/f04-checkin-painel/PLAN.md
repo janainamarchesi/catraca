@@ -32,13 +32,13 @@
 ### Task 1 — Check-in
 
 **Files**
-- Create: `src/domain.js`
-- Create: `src/web.js`
+- Modify: `src/domain.js`
+- Modify: `src/web.js`
 - Create: `tests/f04-checkin-panel.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
-- Produces: checkIn({ eventId, organizerId, code })
+- Consumes: `getOwnedEvent(store, eventId, organizerId)`; tickets com `status` e `checkedIn`; `availableSeats(store, event)` e `panel(store, eventId)` (`src/domain.js`).
+- Produces: checkIn(store, eventId, organizerId, code)
 
 **Acceptance criterion covered**: `CA1`, `CA3`, `CA4`
 
@@ -56,13 +56,13 @@
 ### Task 2 — Painel
 
 **Files**
-- Create: `src/domain.js`
-- Create: `src/web.js`
-- Create: `tests/f04-checkin-panel.test.js`
+- Modify: `src/domain.js`
+- Modify: `src/web.js`
+- Modify: `tests/f04-checkin-panel.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
-- Produces: panel(eventId)
+- Consumes: `getOwnedEvent(store, eventId, organizerId)`; tickets com `status` e `checkedIn`; `availableSeats(store, event)` e `panel(store, eventId)` (`src/domain.js`).
+- Produces: panel(store, eventId)
 
 **Acceptance criterion covered**: `CA2`, `CA6`
 
@@ -80,11 +80,11 @@
 ### Task 3 — Integração e acesso
 
 **Files**
-- Create: `src/server.js`
-- Create: `tests/f04-checkin-panel.test.js`
+- Modify: `src/server.js`
+- Modify: `tests/f04-checkin-panel.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `getOwnedEvent(store, eventId, organizerId)`; tickets com `status` e `checkedIn`; `availableSeats(store, event)` e `panel(store, eventId)` (`src/domain.js`).
 - Produces: rotas /organizer/events/:id/checkin e painel na página de gestão
 
 **Acceptance criterion covered**: `CA3`, `CA5`
@@ -99,6 +99,18 @@
   `npm test` → expected: PASS no caso novo e sem regressão.
 - [ ] **Step 5 — commit**
   `git commit -m "feat(f04): integração e acesso (TICKET-F04)"`
+
+### Task 4 — registrar changelog e evidência
+
+**Files**
+- Create: `specs/f04-checkin-painel/evaluation/`
+- Modify: `CHANGELOG.md`
+
+**Acceptance criteria covered**: todos os critérios desta spec (evidência de gate).
+
+- [ ] Rodar `npm run gates` e registrar a saída no relatório de avaliação.
+- [ ] Atualizar `CHANGELOG.md` com o ticket e o commit da feature.
+- [ ] Commitar: `docs(f04-checkin-painel): changelog e evidência (TICKET-F04)`.
 
 ---
 
@@ -119,4 +131,5 @@
 - **One task at a time.** Do not start task 2 before task 1 is green.
 - **Commit per phase**, Conventional Commits with `(TICKET-F04)`.
 - **The agent does not merge.** Opens the MR; merge is a human decision.
+- **Ordem das tasks é uma dependência real.** A task 1 é infraestrutura; o critério que ela habilita é provado pelo teste nomeado no §8 quando as tasks seguintes montam a rota. O commit de cada task é verde para o escopo que ela entrega.
 - If a gate fails, fix the cause — do not adjust the test to pass.

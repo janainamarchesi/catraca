@@ -15,7 +15,7 @@ A Catraca ainda não existe como produto: o organizador não tem onde criar, edi
 
 ## 2. Objective and Non-Objective
 
-**Objective** — Entregar o núcleo que as demais features consomem: evento com estado rascunho/publicado, validações de R01–R04, conta de participante, sessão e área de organizador com isolamento R13. Ao final, um evento publicado tem URL própria e só o organizador dono o opera.
+**Objective** — Entregar o núcleo que as demais features consomem: evento com estado rascunho/publicado, validações de R01–R04, conta de participante, sessão e área de organizador com isolamento R13. Ao final, um evento publicado tem URL própria e só o organizador dono o opera. O preço do formulário é informado em reais e persistido em centavos; vagas ocupadas são pendentes + confirmados (R05).
 
 **Non-Objective** — Esta feature não vende, não processa gateway, não faz check-in, não calcula painel e não cancela. Esses comportamentos pertencem a F02–F05 e não podem ser antecipados aqui.
 
@@ -46,7 +46,7 @@ A Catraca ainda não existe como produto: o organizador não tem onde criar, edi
 
 | Risk | Likelihood | Mitigation |
 |---|---|---|
-| Isolamento quebrado por uma rota nova | high | Toda rota de organizador passa por requireOwnedEvent(eventId, organizerId); teste de URL direta com outro organizador. |
+| Isolamento quebrado por uma rota nova | high | Toda rota de organizador passa por getOwnedEvent(store, eventId, organizerId); teste de URL direta com outro organizador. |
 | Data aceita no passado por parsing ambíguo | medium | Normalização única para ISO e comparação com o relógio do servidor; testes com data de ontem e de amanhã. |
 | Regressão de visibilidade ao publicar | medium | Teste que verifica rascunho fora da vitrine/API e publicado dentro, no mesmo evento. |
 
@@ -56,19 +56,20 @@ A Catraca ainda não existe como produto: o organizador não tem onde criar, edi
 
 | Dimension | Current state | Desired state |
 |---|---|---|
-| Evento | não existe | criado como rascunho, editável, publicável e com URL própria |
-| Conta de participante | não existe | cadastro, login e logout com sessão assinada |
-| Área de organizador | não existe | lista e gestão restritas ao dono |
+| Evento (antes desta feature) | não existe | criado como rascunho, editável, publicável e com URL própria |
+| Conta de participante (antes desta feature) | não existe | cadastro, login e logout com sessão assinada |
+| Área de organizador (antes desta feature) | não existe | lista e gestão restritas ao dono |
 
 ---
 
 ## 7. Acceptance Criteria
 
 - [ ] **CA1** — Dado um organizador autenticado, criar evento com nome, data futura, local, lotação maior ou igual a 1 e preço maior que zero resulta em rascunho; data no passado, lotação menor que 1 ou preço menor ou igual a zero é rejeitado.
-- [ ] **CA2** — Um rascunho não aparece na vitrine nem na listagem da API de parceiros; depois de publicado, o mesmo evento aparece e aceita compra.
-- [ ] **CA3** — Reduzir a lotação abaixo das vagas ocupadas é rejeitado; aumentar é aceito; mudar o preço não altera ingressos já comprados.
-- [ ] **CA4** — O organizador B não vê o evento de A na lista e, ao abrir a URL direta de gestão de A, não vê nenhum dado do evento; participante e visitante não acessam a área de organizador.
+- [ ] **CA2** — Um rascunho não aparece na vitrine; depois de publicado, o mesmo evento aparece na vitrine e na página de gestão do organizador. A listagem da API e a compra são verificadas nos contratos de F03 e F02.
+- [ ] **CA3** — Com ingressos injetados diretamente no store como fixtures, reduzir a lotação abaixo das vagas ocupadas é rejeitado; aumentar é aceito; mudar o preço não altera ingressos já comprados.
+- [ ] **CA4** — O organizador B não vê o evento de A na lista e, ao abrir a URL direta de gestão de A, recebe 404 sem nenhum dado do evento; participante e visitante recebem 403 na área de organizador.
 - [ ] **CA5** — Cada evento tem uma URL de gestão própria e estável, derivada do seu id.
+- [ ] **CA6** — Um visitante cria conta de participante com nome, e-mail e senha, entra, vê a própria sessão e sai; credenciais inválidas são rejeitadas.
 
 ---
 
@@ -81,6 +82,7 @@ A Catraca ainda não existe como produto: o organizador não tem onde criar, edi
 | CA3 | `tests/f01-core.test.js::CA3` | deterministic | npm test — tests/f01-core.test.js (CA3) |
 | CA4 | `tests/f01-core.test.js::CA4` | deterministic | npm test — tests/f01-core.test.js (CA4) |
 | CA5 | `tests/f01-core.test.js::CA5` | deterministic | npm test — tests/f01-core.test.js (CA5) |
+| CA6 | `tests/f01-core.test.js::CA6` | deterministic | npm test — tests/f01-core.test.js (CA6) |
 
 ---
 

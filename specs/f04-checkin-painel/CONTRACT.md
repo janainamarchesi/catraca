@@ -48,11 +48,11 @@
 
 | Criterion (verbatim from the spec) | Covered by |
 |---|---|
-| O check-in exibe a mensagem exata da primeira condição verdadeira de R10: "Ingresso inválido para este evento", "Evento cancelado", "Ingresso não confirmado", "Ingresso já utilizado" ou "Entrada liberada". | `tests/f04-checkin-panel.test.js::CA1` |
-| O painel mostra Confirmados (incluindo os que passaram pelo check-in), Pendentes, Check-ins, Vagas disponíveis, Receita pelo preço de cada compra e Estornados, batendo com o estado dos ingressos. | `tests/f04-checkin-panel.test.js::CA2` |
-| O check-in e o painel só estão disponíveis ao organizador dono do evento. | `tests/f04-checkin-panel.test.js::CA3` |
-| Um check-in bem-sucedido marca checkedIn e incrementa Check-ins, mantendo o ingresso em Confirmados. | `tests/f04-checkin-panel.test.js::CA4` |
-| O organizador dono do evento criado em F01 usa check-in e painel; outro organizador recebe negação ou inexistência. | `tests/f04-checkin-panel.test.js::CA5` |
+| O check-in exibe a mensagem exata da primeira condição verdadeira de R10: código inexistente ou de outro evento → "Ingresso inválido para este evento"; evento cancelado → "Evento cancelado"; ingresso não confirmado → "Ingresso não confirmado"; já utilizado → "Ingresso já utilizado"; caso contrário → "Entrada liberada". | `tests/f04-checkin-panel.test.js::CA1` |
+| O painel mostra Confirmados (incluindo os que passaram pelo check-in), Pendentes, Check-ins, Vagas disponíveis, Receita pelo preço gravado em cada compra e Estornados, batendo com o estado dos ingressos. | `tests/f04-checkin-panel.test.js::CA2` |
+| O check-in e o painel só estão disponíveis ao organizador dono do evento: outro organizador recebe 404; participante e visitante recebem 403. | `tests/f04-checkin-panel.test.js::CA3` |
+| Um check-in bem-sucedido marca checkedIn (verificável na consulta do ingresso) e incrementa Check-ins, mantendo o ingresso em Confirmados. | `tests/f04-checkin-panel.test.js::CA4` |
+| O organizador dono do evento criado em F01 usa check-in e painel; outro organizador recebe 404 no painel e no check-in. | `tests/f04-checkin-panel.test.js::CA5` |
 | Um ingresso confirmado em F02 pode ser usado no check-in de F04 e conta em Confirmados e Check-ins. | `tests/f04-checkin-panel.test.js::CA6` |
 
 **Hard gate**: if any acceptance criterion has no coverage, nothing is saved.
@@ -64,23 +64,25 @@
 ### UI flow
 
 - **id**: `UI-F04-01`
-- **given**: evento com um ingresso confirmado e um pendente
-- **when**: organizador digita o código do confirmado duas vezes e o do pendente
+- **given**: evento com um ingresso confirmado e um recusado
+- **when**: organizador digita o código do confirmado duas vezes, o do recusado e um código inexistente
 - **then**:
   - primeira vez: Entrada liberada
   - segunda vez: Ingresso já utilizado
-  - pendente: Ingresso não confirmado
+  - recusado: Ingresso não confirmado
+  - inexistente: Ingresso inválido para este evento
   - painel Check-ins 1
 - **evidence**: `tests/f04-checkin-panel.test.js::CA1`
 
 ### UI flow
 
 - **id**: `UI-F04-02`
-- **given**: evento com ingressos em estados variados
+- **given**: evento com um confirmado com check-in, um pendente e um estornado (fixtures diretos no store)
 - **when**: abrir a página de gestão
 - **then**:
   - Confirmados inclui check-in
-  - Receita soma o preço de cada compra
+  - Pendentes conta o pendente
+  - Receita soma o preço gravado em cada compra confirmada
   - Estornados conta somente estornados
 - **evidence**: `tests/f04-checkin-panel.test.js::CA2`
 
@@ -90,8 +92,8 @@
 - **given**: evento de A
 - **when**: B envia POST de check-in na URL de A
 - **then**:
-  - resposta 404 ou 403
-  - o ingresso de A não muda
+  - resposta 404
+  - o ingresso de A permanece com checkedIn falso
 - **evidence**: `tests/f04-checkin-panel.test.js::CA3`
 
 ---

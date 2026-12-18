@@ -32,12 +32,12 @@
 ### Task 1 — Cascata de cancelamento
 
 **Files**
-- Create: `src/domain.js`
+- Modify: `src/domain.js`
 - Create: `tests/f05-cancel.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
-- Produces: cancelEvent({ eventId, organizerId })
+- Consumes: `getOwnedEvent(store, eventId, organizerId)`; `store.state.tickets`; `resolveGateway(store, ticketId, approved)`; `cancelEvent(store, organizerId, eventId)` (`src/domain.js`).
+- Produces: cancelEvent(store, organizerId, eventId)
 
 **Acceptance criterion covered**: `CA1`, `CA2`, `CA5`
 
@@ -55,12 +55,12 @@
 ### Task 2 — Efeitos na vitrine, API e gestão
 
 **Files**
-- Create: `src/web.js`
-- Create: `src/server.js`
-- Create: `tests/f05-cancel.test.js`
+- Modify: `src/web.js`
+- Modify: `src/server.js`
+- Modify: `tests/f05-cancel.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `getOwnedEvent(store, eventId, organizerId)`; `store.state.tickets`; `resolveGateway(store, ticketId, approved)`; `cancelEvent(store, organizerId, eventId)` (`src/domain.js`).
 - Produces: rota POST /organizer/events/:id/cancel e bloqueio de edição
 
 **Acceptance criterion covered**: `CA1`, `CA3`, `CA4`
@@ -79,10 +79,10 @@
 ### Task 3 — Prova da resposta tardia
 
 **Files**
-- Create: `tests/f05-cancel.test.js`
+- Modify: `tests/f05-cancel.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `getOwnedEvent(store, eventId, organizerId)`; `store.state.tickets`; `resolveGateway(store, ticketId, approved)`; `cancelEvent(store, organizerId, eventId)` (`src/domain.js`).
 - Produces: teste de cascata com relógio escalado e resposta tardia
 
 **Acceptance criterion covered**: `CA2`, `CA6`
@@ -97,6 +97,18 @@
   `npm test` → expected: PASS no caso novo e sem regressão.
 - [ ] **Step 5 — commit**
   `git commit -m "feat(f05): prova da resposta tardia (TICKET-F05)"`
+
+### Task 4 — registrar changelog e evidência
+
+**Files**
+- Create: `specs/f05-cancelamento-cascata/evaluation/`
+- Modify: `CHANGELOG.md`
+
+**Acceptance criteria covered**: todos os critérios desta spec (evidência de gate).
+
+- [ ] Rodar `npm run gates` e registrar a saída no relatório de avaliação.
+- [ ] Atualizar `CHANGELOG.md` com o ticket e o commit da feature.
+- [ ] Commitar: `docs(f05-cancelamento-cascata): changelog e evidência (TICKET-F05)`.
 
 ---
 
@@ -117,4 +129,5 @@
 - **One task at a time.** Do not start task 2 before task 1 is green.
 - **Commit per phase**, Conventional Commits with `(TICKET-F05)`.
 - **The agent does not merge.** Opens the MR; merge is a human decision.
+- **Ordem das tasks é uma dependência real.** A task 1 é infraestrutura; o critério que ela habilita é provado pelo teste nomeado no §8 quando as tasks seguintes montam a rota. O commit de cada task é verde para o escopo que ela entrega.
 - If a gate fails, fix the cause — do not adjust the test to pass.

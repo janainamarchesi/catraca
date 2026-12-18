@@ -17,7 +17,9 @@ Sem compra, o produto não vende. A compra precisa nascer pendente e ocupar vaga
 
 **Objective** — Entregar o motor de compra de um ingresso: reserva atômica de vaga (R05–R07), gateway simulado assíncrono (R08), código único e "Meus ingressos" (R09), com vitrine exibindo esgotado.
 
-**Non-Objective** — Não entrega a API de parceiros (F03), check-in/painel (F04) nem cancelamento (F05). A vitrine aqui é o canal web; o motor será reutilizado por F03.
+**Non-Objective** — Não entrega a API de parceiros (F03), check-in/painel (F04) nem cancelamento (F05). A vitrine aqui é o canal web; o motor será reutilizado por F03. Os critérios que citam a API ou o painel são cross-feature: a metade HTTP é coberta por F03 e a receita exibida, por F04.
+
+**Contrato observável desta feature** — status na API: `pending`, `confirmed`, `declined`, `cancelled`, `refunded`; rótulos na UI: `pendente`, `confirmado`, `recusado`, `cancelado`, `estornado`. O gateway simulado decide pelo final do cartão: `0001` aprova em 2–5 s; `0002` recusa em 2–5 s; `0003` aprova em 30–40 s; `0004` recusa em 30–40 s; qualquer outro final recusa em 2–5 s. Cartão fora de 16 dígitos é rejeitado antes de criar ingresso.
 
 ---
 
@@ -66,9 +68,9 @@ Sem compra, o produto não vende. A compra precisa nascer pendente e ocupar vaga
 
 - [ ] **CA1** — Uma compra na vitrine com o cartão 4000000000000001 nasce pendente, fica confirmada em até 5 segundos e aparece em "Meus ingressos" com evento, status e código.
 - [ ] **CA2** — Uma compra pendente ocupa vaga até a resposta do gateway; quando o gateway recusa, o ingresso fica recusado e a vaga é liberada.
-- [ ] **CA3** — Sem vaga disponível, a vitrine exibe "Ingressos esgotados" e a API de parceiros responde 409 com sold_out.
-- [ ] **CA4** — Em duas rodadas, cada uma em um evento novo com lotação 5, 30 compras simultâneas pela API resultam em exatamente 5 respostas 202 e 25 respostas 409, e as vagas ocupadas nunca passam de 5.
-- [ ] **CA5** — Cada ingresso tem um código único; a receita do painel usa o preço vigente no momento de cada compra, não o preço atual do evento.
+- [ ] **CA3** — Sem vaga disponível, a vitrine exibe "Ingressos esgotados" e o motor de compra retorna sold_out; a resposta HTTP 409 da API de parceiros é coberta por F03.
+- [ ] **CA4** — Em duas rodadas, cada uma em um evento novo com lotação 5, 30 chamadas concorrentes ao mesmo motor de compra resultam em exatamente 5 sucessos e 25 sold_out, e as vagas ocupadas nunca passam de 5. A execução HTTP equivalente pela API de parceiros é coberta por F03.
+- [ ] **CA5** — Cada ingresso tem um código único e guarda o preço vigente no momento da compra; o painel de F04 soma esse preço, não o preço atual do evento.
 - [ ] **CA6** — Um cartão sem exatamente 16 dígitos é rejeitado antes de qualquer ingresso ser criado.
 - [ ] **CA7** — Um evento publicado por F01 aceita a compra de F02 e o ingresso aparece em "Meus ingressos"; um evento em rascunho não aceita compra.
 

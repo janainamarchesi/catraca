@@ -37,10 +37,10 @@
 - Create: `tests/f02-purchase.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `loadConfig()` (`src/config.js`), `event.status`/`event.priceCents` (`src/domain.js`), `scheduleGateway(cardNumber, callback, { timeScale })` (`src/gateway.js`).
 - Produces: scheduleGateway(cardNumber, callback, { timeScale })
 
-**Acceptance criterion covered**: `CA1`, `CA2`
+**Acceptance criterion covered**: gateway unitário (habilita CA1/CA2; o critério ponta a ponta é provado na Task 3)
 
 - [ ] **Step 1 — write the failing test**
   Adicionar em `tests/f02-purchase.test.js` um caso com o nome do critério e os valores exatos da spec.
@@ -56,11 +56,11 @@
 ### Task 2 — Motor de compra e ocupação
 
 **Files**
-- Create: `src/domain.js`
-- Create: `tests/f02-purchase.test.js`
+- Modify: `src/domain.js`
+- Modify: `tests/f02-purchase.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `loadConfig()` (`src/config.js`), `event.status`/`event.priceCents` (`src/domain.js`), `scheduleGateway(cardNumber, callback, { timeScale })` (`src/gateway.js`).
 - Produces: createPurchase({ eventId, buyerEmail, cardNumber, userId, channel })
 
 **Acceptance criterion covered**: `CA2`, `CA3`, `CA4`, `CA5`, `CA6`, `CA7`
@@ -79,12 +79,12 @@
 ### Task 3 — Vitrine e Meus ingressos
 
 **Files**
-- Create: `src/web.js`
-- Create: `src/server.js`
-- Create: `tests/f02-purchase.test.js`
+- Modify: `src/web.js`
+- Modify: `src/server.js`
+- Modify: `tests/f02-purchase.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `loadConfig()` (`src/config.js`), `event.status`/`event.priceCents` (`src/domain.js`), `scheduleGateway(cardNumber, callback, { timeScale })` (`src/gateway.js`).
 - Produces: GET /, GET /events/:id, POST /events/:id/purchase, GET /me/tickets
 
 **Acceptance criterion covered**: `CA1`, `CA2`, `CA3`, `CA7`
@@ -103,10 +103,10 @@
 ### Task 4 — Prova de concorrência
 
 **Files**
-- Create: `tests/f02-purchase.test.js`
+- Modify: `tests/f02-purchase.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `loadConfig()` (`src/config.js`), `event.status`/`event.priceCents` (`src/domain.js`), `scheduleGateway(cardNumber, callback, { timeScale })` (`src/gateway.js`).
 - Produces: teste de 30 requisições concorrentes em duas rodadas
 
 **Acceptance criterion covered**: `CA4`
@@ -121,6 +121,18 @@
   `npm test` → expected: PASS no caso novo e sem regressão.
 - [ ] **Step 5 — commit**
   `git commit -m "feat(f02): prova de concorrência (TICKET-F02)"`
+
+### Task 5 — registrar changelog e evidência
+
+**Files**
+- Create: `specs/f02-compra-assincrona/evaluation/`
+- Modify: `CHANGELOG.md`
+
+**Acceptance criteria covered**: todos os critérios desta spec (evidência de gate).
+
+- [ ] Rodar `npm run gates` e registrar a saída no relatório de avaliação.
+- [ ] Atualizar `CHANGELOG.md` com o ticket e o commit da feature.
+- [ ] Commitar: `docs(f02-compra-assincrona): changelog e evidência (TICKET-F02)`.
 
 ---
 
@@ -141,4 +153,5 @@
 - **One task at a time.** Do not start task 2 before task 1 is green.
 - **Commit per phase**, Conventional Commits with `(TICKET-F02)`.
 - **The agent does not merge.** Opens the MR; merge is a human decision.
+- **Ordem das tasks é uma dependência real.** A task 1 é infraestrutura; o critério que ela habilita é provado pelo teste nomeado no §8 quando as tasks seguintes montam a rota. O commit de cada task é verde para o escopo que ela entrega.
 - If a gate fails, fix the cause — do not adjust the test to pass.

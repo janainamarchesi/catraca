@@ -50,13 +50,15 @@
 |---|---|
 | Uma compra na vitrine com o cartão 4000000000000001 nasce pendente, fica confirmada em até 5 segundos e aparece em "Meus ingressos" com evento, status e código. | `tests/f02-purchase.test.js::CA1` |
 | Uma compra pendente ocupa vaga até a resposta do gateway; quando o gateway recusa, o ingresso fica recusado e a vaga é liberada. | `tests/f02-purchase.test.js::CA2` |
-| Sem vaga disponível, a vitrine exibe "Ingressos esgotados" e a API de parceiros responde 409 com sold_out. | `tests/f02-purchase.test.js::CA3` |
-| Em duas rodadas, cada uma em um evento novo com lotação 5, 30 compras simultâneas pela API resultam em exatamente 5 respostas 202 e 25 respostas 409, e as vagas ocupadas nunca passam de 5. | `tests/f02-purchase.test.js::CA4` |
-| Cada ingresso tem um código único; a receita do painel usa o preço vigente no momento de cada compra, não o preço atual do evento. | `tests/f02-purchase.test.js::CA5` |
+| Sem vaga disponível, a vitrine exibe "Ingressos esgotados" e o motor de compra retorna sold_out; a resposta HTTP 409 da API de parceiros é coberta por F03. | `tests/f02-purchase.test.js::CA3` |
+| Em duas rodadas, cada uma em um evento novo com lotação 5, 30 chamadas concorrentes ao mesmo motor de compra resultam em exatamente 5 sucessos e 25 sold_out, e as vagas ocupadas nunca passam de 5. A execução HTTP equivalente pela API de parceiros é coberta por F03. | `tests/f02-purchase.test.js::CA4` |
+| Cada ingresso tem um código único e guarda o preço vigente no momento da compra; o painel de F04 soma esse preço, não o preço atual do evento. | `tests/f02-purchase.test.js::CA5` |
 | Um cartão sem exatamente 16 dígitos é rejeitado antes de qualquer ingresso ser criado. | `tests/f02-purchase.test.js::CA6` |
 | Um evento publicado por F01 aceita a compra de F02 e o ingresso aparece em "Meus ingressos"; um evento em rascunho não aceita compra. | `tests/f02-purchase.test.js::CA7` |
 
 **Hard gate**: if any acceptance criterion has no coverage, nothing is saved.
+
+**Cross-feature notes**: CA3 and CA4 verify the engine and the showcase; the partner-API HTTP surface (409 `sold_out` and 30 concurrent `202`/`409`) is covered by F03's contract. CA5 verifies the price snapshot on the ticket; the panel rendering is covered by F04's contract.
 
 ---
 
@@ -93,6 +95,36 @@
   - o ingresso fica declined
   - a vaga é liberada
 - **evidence**: `tests/f02-purchase.test.js::CA2`
+
+### Request and response
+
+- **id**: `BE-F02-02`
+- **given**: evento publicado com uma vaga e um ingresso pendente
+- **when**: novo POST de compra com cartão válido
+- **then**:
+  - a resposta é 409 com `{"error":"sold_out"}`
+  - nenhum ingresso novo é criado
+- **evidence**: `tests/f02-purchase.test.js::CA3`
+
+### Request and response
+
+- **id**: `BE-F02-03`
+- **given**: evento publicado com vaga
+- **when**: POST de compra com `cardNumber` de 3 dígitos
+- **then**:
+  - a resposta é 422 com `{"error":"invalid_request"}`
+  - o número de ingressos não muda
+- **evidence**: `tests/f02-purchase.test.js::CA6`
+
+### UI flow
+
+- **id**: `UI-F02-02`
+- **given**: evento em rascunho
+- **when**: o participante tenta abrir a compra pela vitrine
+- **then**:
+  - a página do evento responde como inexistente
+  - nenhum ingresso é criado
+- **evidence**: `tests/f02-purchase.test.js::CA7`
 
 ---
 

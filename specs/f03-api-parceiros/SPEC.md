@@ -17,7 +17,7 @@ Parceiros vendem pela API com contrato fixo, e o avaliador a exercita por curl. 
 
 **Objective** — Implementar as três rotas fixas com autenticação por X-Api-Key, validação na ordem do contrato e compras que usam o mesmo motor de F02.
 
-**Non-Objective** — Não cria um serviço separado, não duplica regra de venda e não expõe rotas além das três do contrato.
+**Non-Objective** — Não cria um serviço separado, não duplica regra de venda e não expõe rotas além das três do contrato. O adaptador é `handlePartnerApi(req, res, ctx)` em `src/partner-api.js` e chama `createPurchase` do mesmo motor de F02. `availableSeats` é `max(0, lotação − (pendentes + confirmados))`, e zero em evento cancelado (R05).
 
 ---
 
@@ -30,6 +30,7 @@ Parceiros vendem pela API com contrato fixo, e o avaliador a exercita por curl. 
 - O motor de compra de F02 é estável e aceita channel partner com userId nulo.
 - A chave de parceiro vem da configuração/seed, não do corpo da requisição.
 - A ordem dos erros é validada antes de qualquer efeito de estado.
+- O contrato HTTP (CA1–CA3, CA5) é independente de F04/F05. CA4 e CA7 são cross-feature: verificam que a compra da API aparece no painel, no check-in e no cancelamento quando F04/F05 estão na main; a verificação roda na main, depois da wave 4.
 
 ---
 
@@ -64,13 +65,13 @@ Parceiros vendem pela API com contrato fixo, e o avaliador a exercita por curl. 
 
 ## 7. Acceptance Criteria
 
-- [ ] **CA1** — GET /api/partner/events retorna apenas eventos publicados e não cancelados, com id, name, startsAt, priceCents e availableSeats conforme R05.
-- [ ] **CA2** — POST /api/partner/events/{eventId}/purchases retorna 202 com ticketId, code e status pending; a ordem dos erros é 401, depois 422, depois 404, depois 409.
-- [ ] **CA3** — GET /api/partner/tickets/{ticketId} retorna status e checkedIn; um id inexistente responde 404 com ticket_not_found.
-- [ ] **CA4** — Compras pela API contam na lotação, no painel, no check-in e no cancelamento exatamente como as da vitrine.
+- [ ] **CA1** — GET /api/partner/events responde 200 com um array JSON contendo apenas eventos publicados e não cancelados; cada item tem id, name, startsAt, priceCents e availableSeats conforme R05.
+- [ ] **CA2** — POST /api/partner/events/{eventId}/purchases recebe `{"buyerEmail","cardNumber"}` e retorna 202 com `{"ticketId","code","status":"pending"}`; os erros são 401 `{"error":"unauthorized"}`, 422 `{"error":"invalid_request"}`, 404 `{"error":"event_not_available"}` e 409 `{"error":"sold_out"}`, nessa ordem de verificação.
+- [ ] **CA3** — GET /api/partner/tickets/{ticketId} responde 200 com ticketId, code, eventId, status e checkedIn; um id inexistente responde 404 com `{"error":"ticket_not_found"}`.
+- [ ] **CA4** — Quando F04/F05 estão presentes na main, compras pela API contam na lotação, no painel, no check-in e no cancelamento exatamente como as da vitrine.
 - [ ] **CA5** — Sem X-Api-Key ou com chave inválida, as três rotas respondem 401 com unauthorized.
 - [ ] **CA6** — Um evento publicado por F01 aparece em GET /api/partner/events com availableSeats; um rascunho e um cancelado não aparecem.
-- [ ] **CA7** — Uma compra feita pela API usa o motor de F02: ocupa vaga, respeita sold_out e é visível no painel, no check-in e no cancelamento.
+- [ ] **CA7** — Uma compra feita pela API usa o motor de F02: ocupa vaga, respeita sold_out e, quando F04/F05 estão na main, é visível no painel, no check-in e no cancelamento.
 
 ---
 

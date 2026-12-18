@@ -17,7 +17,7 @@ Cancelar um evento publicado é irreversível e precisa converter todos os ingre
 
 **Objective** — Implementar o cancelamento de evento publicado com bloqueio de venda/edição, cascata confirmado→estornado e pendente→cancelado em ≤10 s, guarda contra resposta tardia e painel pós-cancelamento correto.
 
-**Non-Objective** — Não implementa cancelamento de ingresso pelo participante, reembolso real, nem reabertura de evento. O cancelamento é terminal.
+**Non-Objective** — Não implementa cancelamento de ingresso pelo participante, reembolso real, nem reabertura de evento. O cancelamento é terminal. O relógio de referência é o instante da resposta do cancelamento; a cascata é síncrona no MVP, e o teste aceita qualquer implementação que conclua em até 10 s.
 
 ---
 
@@ -65,9 +65,9 @@ Cancelar um evento publicado é irreversível e precisa converter todos os ingre
 ## 7. Acceptance Criteria
 
 - [ ] **CA1** — Cancelar um evento publicado o remove da vitrine e da API, recusa novas compras com 404 event_not_available e bloqueia edição e republicação.
-- [ ] **CA2** — Em até 10 segundos, ingressos confirmados viram estornados e pendentes viram cancelados; após 45 segundos da compra pendente, uma resposta tardia do gateway não muda nenhum status.
-- [ ] **CA3** — Após o cancelamento, o painel mostra Confirmados 0, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 0,00 e Estornados igual ao número de confirmados anterior.
-- [ ] **CA4** — No evento cancelado, o check-in responde "Evento cancelado" ou a mensagem aparece no lugar do campo.
+- [ ] **CA2** — Em até 10 segundos contados da resposta do cancelamento, ingressos confirmados viram estornados e pendentes viram cancelados; depois que o gateway responde (45 s após a compra no modo padrão), nenhum status muda. Nos testes, `GATEWAY_TIME_SCALE=0.02` comprime 30–40 s para 600–800 ms; o limite de 10 s é medido com polling, não por leitura instantânea.
+- [ ] **CA3** — Após o cancelamento, o painel mostra Confirmados 0, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 0,00 e Estornados igual ao número de ingressos confirmados no instante do cancelamento, incluindo os que já tinham passado pelo check-in.
+- [ ] **CA4** — No evento cancelado, a página de gestão exibe "Evento cancelado" no lugar do campo de check-in; uma tentativa de POST de check-in responde a mesma mensagem.
 - [ ] **CA5** — O cancelamento de F05 converte ingressos de F02 (pendente para cancelado, confirmado para estornado) e ignora a resposta tardia do gateway.
 - [ ] **CA6** — Após o cancelamento, o painel de F04 mostra Confirmados 0, Pendentes 0, Check-ins 0, Vagas 0, Receita 0 e Estornados N.
 

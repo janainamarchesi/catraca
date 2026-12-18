@@ -33,12 +33,12 @@
 
 **Files**
 - Create: `src/partner-api.js`
-- Create: `src/http.js`
+- Modify: `src/http.js`
 - Create: `tests/f03-partner.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
-- Produces: createPartnerApi({ store, config }) com GET /events
+- Consumes: `handlePartnerApi(req, res, { store, config, gateway, url })`; `createPurchase` (`src/domain.js`); `safeEqual` (`src/auth.js`); `readBody`/`sendJson` (`src/http.js`).
+- Produces: handlePartnerApi(req, res, ctx) com GET /events
 
 **Acceptance criterion covered**: `CA1`, `CA5`, `CA6`
 
@@ -56,11 +56,11 @@
 ### Task 2 — Compra e consulta
 
 **Files**
-- Create: `src/partner-api.js`
-- Create: `tests/f03-partner.test.js`
+- Modify: `src/partner-api.js`
+- Modify: `tests/f03-partner.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `handlePartnerApi(req, res, { store, config, gateway, url })`; `createPurchase` (`src/domain.js`); `safeEqual` (`src/auth.js`); `readBody`/`sendJson` (`src/http.js`).
 - Produces: POST /events/:id/purchases e GET /tickets/:id
 
 **Acceptance criterion covered**: `CA2`, `CA3`, `CA4`, `CA7`
@@ -79,11 +79,11 @@
 ### Task 3 — Integração no servidor
 
 **Files**
-- Create: `src/server.js`
-- Create: `tests/f03-partner.test.js`
+- Modify: `src/server.js`
+- Modify: `tests/f03-partner.test.js`
 
 **Interfaces**
-- Consumes: o store e as funções das tasks anteriores, com as assinaturas citadas no arquivo.
+- Consumes: `handlePartnerApi(req, res, { store, config, gateway, url })`; `createPurchase` (`src/domain.js`); `safeEqual` (`src/auth.js`); `readBody`/`sendJson` (`src/http.js`).
 - Produces: rotas montadas antes do fallback web
 
 **Acceptance criterion covered**: `CA1`, `CA2`, `CA3`, `CA5`
@@ -98,6 +98,18 @@
   `npm test` → expected: PASS no caso novo e sem regressão.
 - [ ] **Step 5 — commit**
   `git commit -m "feat(f03): integração no servidor (TICKET-F03)"`
+
+### Task 4 — registrar changelog e evidência
+
+**Files**
+- Create: `specs/f03-api-parceiros/evaluation/`
+- Modify: `CHANGELOG.md`
+
+**Acceptance criteria covered**: todos os critérios desta spec (evidência de gate).
+
+- [ ] Rodar `npm run gates` e registrar a saída no relatório de avaliação.
+- [ ] Atualizar `CHANGELOG.md` com o ticket e o commit da feature.
+- [ ] Commitar: `docs(f03-api-parceiros): changelog e evidência (TICKET-F03)`.
 
 ---
 
@@ -118,4 +130,5 @@
 - **One task at a time.** Do not start task 2 before task 1 is green.
 - **Commit per phase**, Conventional Commits with `(TICKET-F03)`.
 - **The agent does not merge.** Opens the MR; merge is a human decision.
+- **Ordem das tasks é uma dependência real.** A task 1 é infraestrutura; o critério que ela habilita é provado pelo teste nomeado no §8 quando as tasks seguintes montam a rota. O commit de cada task é verde para o escopo que ela entrega.
 - If a gate fails, fix the cause — do not adjust the test to pass.
