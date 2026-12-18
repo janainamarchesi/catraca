@@ -39,6 +39,8 @@ test('CA1 — GET /api/partner/events lista somente publicados com availableSeat
     assert.deepEqual(Object.keys(item).sort(), ['availableSeats', 'id', 'name', 'priceCents', 'startsAt'].sort());
     assert.equal(item.availableSeats, 2);
     assert.equal(item.priceCents, 10000);
+    const draftItem = body.find((e) => e.id === draft.id);
+    assert.equal(draftItem, undefined);
   } finally {
     await app.close();
   }
@@ -80,6 +82,15 @@ test('CA2 — compra retorna 202 pending e a ordem dos erros é 422, 404, 409', 
     });
     assert.equal(soldOut.status, 409);
     assert.deepEqual(await soldOut.json(), { error: 'sold_out' });
+
+    const before = app.store.state.tickets.length;
+    const authFirst = await fetch(`${app.base}/api/partner/events/evt_inexistente/purchases`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ buyerEmail: 'invalido', cardNumber: '123' }),
+    });
+    assert.equal(authFirst.status, 401);
+    assert.equal(app.store.state.tickets.length, before);
   } finally {
     await app.close();
   }
@@ -101,6 +112,8 @@ test('CA3 — consulta de ingresso retorna status e checkedIn; id inexistente re
     assert.equal(body.ticketId, ticket.ticketId);
     assert.equal(body.eventId, event.id);
     assert.equal(body.checkedIn, false);
+    assert.ok(['pending', 'confirmed', 'declined'].includes(body.status));
+    assert.equal(body.code, ticket.code);
 
     const missing = await apiGetTicket(app.base, 'tkt_inexistente');
     assert.equal(missing.status, 404);
@@ -221,6 +234,13 @@ test('CA7 — compra pela API usa o mesmo motor: ocupa vaga, respeita sold_out e
     await waitStatus(app, ticket.ticketId, 'confirmed');
     const management = await organizer.text(`/organizer/events/${event.id}`);
     assert.match(normalize(management.body), /data-testid="panel-confirmed">1</);
+
+    const checkin = await organizer.postForm(`/organizer/events/${event.id}/checkin`, { code: ticket.code });
+    assert.match(normalize(await checkin.text()), /Entrada liberada/);
+
+    await organizer.postForm(`/organizer/events/${event.id}/cancel`, {});
+    const afterCancel = await organizer.text(`/organizer/events/${event.id}`);
+    assert.match(normalize(afterCancel.body), /data-testid="panel-refunded">1</);
   } finally {
     await app.close();
   }
