@@ -281,12 +281,12 @@ function managementPage(store, user, event, opts = {}) {
          <div class="row" style="margin-top:.7rem"><button type="submit">Validar check-in</button></div>
        </form>`
     : event.status === 'cancelled'
-      ? `<h2>Check-in</h2><p class="badge-bad"><strong>Evento cancelado</strong></p>`
+      ? `<h2>Check-in</h2><p class="badge-bad" data-testid="event-cancelled"><strong>Evento cancelado</strong></p>`
       : '';
 
   return `<h1>${escapeHtml(event.name)}</h1>
     <p><span class="pill">${escapeHtml(eventStatusLabel(event.status))}</span></p>
-    ${message ? `<p class="badge-ok"><strong>${escapeHtml(message)}</strong></p>` : ''}
+    ${message ? `<p class="badge-ok" data-testid="checkin-message"><strong>${escapeHtml(message)}</strong></p>` : ''}
     ${errors.length ? `<div class="flash bad" style="margin:0 0 1rem">${errors.map((e) => `<div>${escapeHtml(e)}</div>`).join('')}</div>` : ''}
     <div class="row">${actions.join(' ')}</div>
 

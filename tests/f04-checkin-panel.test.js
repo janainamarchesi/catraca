@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  addTicket,
   apiGetTicket,
   apiPostPurchase,
   createPublishedEvent,
@@ -73,9 +74,26 @@ test('CA1 — check-in segue a ordem exata das mensagens de R10', async () => {
     const invalid = await organizer.postForm(`/organizer/events/${event.id}/checkin`, { code: 'ZZZZZZZZ' });
     assert.match(normalize(await invalid.text()), /Ingresso inválido para este evento/);
 
+    const b = await loginApp(app.base, 'organizerB');
+    const otherEvent = await createPublishedEvent(b, { name: 'Evento de Outro Organizador', capacity: 1 });
+    const otherPurchase = await apiPostPurchase(app.base, otherEvent.id, {
+      buyerEmail: 'outro-evento@example.com',
+      cardNumber: '4000000000000001',
+    });
+    const otherTicket = await otherPurchase.json();
+    await waitStatus(app, otherTicket.ticketId, 'confirmed');
+    const otherCode = await organizer.postForm(`/organizer/events/${event.id}/checkin`, {
+      code: otherTicket.code,
+    });
+    assert.match(normalize(await otherCode.text()), /Ingresso inválido para este evento/);
+
     await organizer.postForm(`/organizer/events/${event.id}/cancel`, {});
     const cancelled = await organizer.postForm(`/organizer/events/${event.id}/checkin`, { code: c1 });
     assert.match(normalize(await cancelled.text()), /Evento cancelado/);
+    const invalidWins = await organizer.postForm(`/organizer/events/${event.id}/checkin`, {
+      code: otherTicket.code,
+    });
+    assert.match(normalize(await invalidWins.text()), /Ingresso inválido para este evento/);
   } finally {
     await app.close();
   }
@@ -86,15 +104,17 @@ test('CA2 — painel mostra os números derivados dos ingressos', async () => {
   try {
     const { organizer, event, c1 } = await setupEvent(app);
     await organizer.postForm(`/organizer/events/${event.id}/checkin`, { code: c1 });
+    addTicket(app.store, event, { status: 'pending', priceCents: 10000 });
+    addTicket(app.store, event, { status: 'refunded', priceCents: 10000 });
 
     const page = await organizer.text(`/organizer/events/${event.id}`);
     const body = normalize(page.body);
     assert.match(body, /data-testid="panel-confirmed">1</);
-    assert.match(body, /data-testid="panel-pending">0</);
+    assert.match(body, /data-testid="panel-pending">1</);
     assert.match(body, /data-testid="panel-checkins">1</);
-    assert.match(body, /data-testid="panel-available">2</);
+    assert.match(body, /data-testid="panel-available">1</);
     assert.match(body, /data-testid="panel-revenue">R\$ 100,00</);
-    assert.match(body, /data-testid="panel-refunded">0</);
+    assert.match(body, /data-testid="panel-refunded">1</);
   } finally {
     await app.close();
   }
@@ -108,8 +128,10 @@ test('CA3 — check-in e painel são restritos ao organizador dono', async () =>
     const bPanel = await b.get(`/organizer/events/${event.id}`);
     assert.equal(bPanel.status, 404);
     assert.doesNotMatch(normalize(await bPanel.text()), /Evento de Check-in/);
+    const ticketBefore = app.store.state.tickets.find((t) => t.code === c1);
     const bCheckin = await b.postForm(`/organizer/events/${event.id}/checkin`, { code: c1 });
     assert.equal(bCheckin.status, 404);
+    assert.equal(ticketBefore.checkedIn, false);
 
     const participant = await loginApp(app.base, 'participant');
     const participantPanel = await participant.get(`/organizer/events/${event.id}`);
@@ -130,6 +152,8 @@ test('CA4 — check-in bem-sucedido marca checkedIn e incrementa Check-ins', asy
 
     const response = await organizer.postForm(`/organizer/events/${event.id}/checkin`, { code: c1 });
     assert.match(normalize(await response.text()), /Entrada liberada/);
+    const ticket = app.store.state.tickets.find((t) => t.code === c1);
+    assert.equal(ticket.checkedIn, true);
     const after = await organizer.text(`/organizer/events/${event.id}`);
     assert.match(normalize(after.body), /data-testid="panel-checkins">1</);
     assert.match(normalize(after.body), /data-testid="panel-confirmed">1</);
@@ -150,6 +174,8 @@ test('CA5 — o dono do evento de F01 usa check-in e painel; outro organizador n
     const b = await loginApp(app.base, 'organizerB');
     const other = await b.text(`/organizer/events/${event.id}`);
     assert.equal(other.response.status, 404);
+    const otherCheckin = await b.postForm(`/organizer/events/${event.id}/checkin`, { code: c1 });
+    assert.equal(otherCheckin.status, 404);
   } finally {
     await app.close();
   }
