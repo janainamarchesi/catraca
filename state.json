@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-18",
+  "project": "Catraca MVP",
+  "prd": "docs/PRD.md",
+  "features": {
+    "F01": {
+      "name": "Núcleo de eventos, contas e isolamento",
+      "status": "done",
+      "wave": 1,
+      "commit": "f4f23f7",
+      "spec": "specs/f01-core-eventos-contas/SPEC.md",
+      "plan": "specs/f01-core-eventos-contas/PLAN.md",
+      "contract": "specs/f01-core-eventos-contas/CONTRACT.md",
+      "review": "specs/f01-core-eventos-contas/review/consolidated.md",
+      "latest_evaluation": "specs/f01-core-eventos-contas/evaluation/2026-12-18-f4f23f7.md"
+    },
+    "F02": {
+      "name": "Compra assíncrona, lotação e \"Meus ingressos\"",
+      "status": "done",
+      "wave": 2,
+      "commit": "f4f23f7",
+      "spec": "specs/f02-compra-assincrona/SPEC.md",
+      "plan": "specs/f02-compra-assincrona/PLAN.md",
+      "contract": "specs/f02-compra-assincrona/CONTRACT.md",
+      "review": "specs/f02-compra-assincrona/review/consolidated.md",
+      "latest_evaluation": "specs/f02-compra-assincrona/evaluation/2026-12-18-f4f23f7.md"
+    },
+    "F03": {
+      "name": "API de parceiros",
+      "status": "done",
+      "wave": 3,
+      "commit": "b1cb26d",
+      "branch": "feat/TICKET-F03-f03-api-parceiros",
+      "spec": "specs/f03-api-parceiros/SPEC.md",
+      "plan": "specs/f03-api-parceiros/PLAN.md",
+      "contract": "specs/f03-api-parceiros/CONTRACT.md",
+      "review": "specs/f03-api-parceiros/review/consolidated.md",
+      "latest_evaluation": "specs/f03-api-parceiros/evaluation/2026-12-18-b1cb26d.md"
+    },
+    "F04": {
+      "name": "Check-in e painel do evento",
+      "status": "done",
+      "wave": 3,
+      "commit": "a5d9e92",
+      "branch": "feat/TICKET-F04-f04-checkin-painel",
+      "spec": "specs/f04-checkin-painel/SPEC.md",
+      "plan": "specs/f04-checkin-painel/PLAN.md",
+      "contract": "specs/f04-checkin-painel/CONTRACT.md",
+      "review": "specs/f04-checkin-painel/review/consolidated.md",
+      "latest_evaluation": "specs/f04-checkin-painel/evaluation/2026-12-18-a5d9e92.md"
+    },
+    "F05": {
+      "name": "Cancelamento em cascata",
+      "status": "implemented",
+      "approval_status": "pending_human_gate",
+      "wave": 4,
+      "commit": "497bfc3",
+      "spec": "specs/f05-cancelamento-cascata/SPEC.md",
+      "plan": "specs/f05-cancelamento-cascata/PLAN.md",
+      "contract": "specs/f05-cancelamento-cascata/CONTRACT.md",
+      "review": "specs/f05-cancelamento-cascata/review/consolidated.md",
+      "latest_evaluation": "specs/f05-cancelamento-cascata/evaluation/2026-12-18-497bfc3.md",
+      "first_evaluation": "specs/f05-cancelamento-cascata/evaluation/2026-12-18-ad89580.md",
+      "note": "A primeira avaliação reprovou CA4 na leitura de qualquer POST; o critério foi esclarecido para código válido e a feature reavaliada. A reavaliação aprovou CA1–CA6 e as três superfícies; o veredito geral ficou NOT APPROVED apenas por G0 (Review Output/status da spec), que é gate humano. Aprovar a spec e reavaliar fecha o item."
+    }
+  }
+}
