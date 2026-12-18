@@ -64,7 +64,7 @@ A Catraca ainda não existe como produto: o organizador não tem onde criar, edi
 
 ## 7. Acceptance Criteria
 
-- [ ] **CA1** — Dado um organizador autenticado, criar evento com nome, data futura, local, lotação maior ou igual a 1 e preço maior que zero resulta em rascunho; data no passado, lotação menor que 1 ou preço menor ou igual a zero é rejeitado.
+- [ ] **CA1** — Dado um organizador autenticado, criar evento com nome, data futura (comparada ao relógio do servidor), local, lotação maior ou igual a 1 e preço maior que zero resulta em rascunho; data no passado, lotação menor que 1 ou preço menor ou igual a zero é rejeitado.
 - [ ] **CA2** — Um rascunho não aparece na vitrine; depois de publicado, o mesmo evento aparece na vitrine e na página de gestão do organizador. A listagem da API e a compra são verificadas nos contratos de F03 e F02.
 - [ ] **CA3** — Com ingressos injetados diretamente no store como fixtures, reduzir a lotação abaixo das vagas ocupadas é rejeitado; aumentar é aceito; mudar o preço não altera ingressos já comprados.
 - [ ] **CA4** — O organizador B não vê o evento de A na lista e, ao abrir a URL direta de gestão de A, recebe 404 sem nenhum dado do evento; participante e visitante recebem 403 na área de organizador.
@@ -93,7 +93,8 @@ A Catraca ainda não existe como produto: o organizador não tem onde criar, edi
 | catraca | `src/store.js` (create) | Store JSON, escrita atômica, coleções de usuários, eventos, ingressos e sessão de seed |
 | catraca | `src/auth.js` (create) | Hash scrypt, cookie assinado e verificação de papel |
 | catraca | `src/domain.js` (create) | Funções de evento: criar, editar, publicar, listar, visibilidade e validações R01–R03 |
-| catraca | `src/web.js` (create) | Páginas de cadastro/login, vitrine vazia, área do organizador e gestão do evento |
+| catraca | `src/config.js` (create) | Configuração de porta, diretório de dados, chave de parceiro e segredo de sessão |
+| catraca | `src/web.js` (create) | Páginas de cadastro/login, vitrine (estado vazio e listagem de publicados), área do organizador e gestão do evento |
 | catraca | `src/http.js` (create) | Router mínimo, parsing de corpo, cookies e respostas |
 | catraca | `src/server.js` (create) | Composição do servidor e rotas |
 | catraca | `src/seed.js` (create) | Seed idempotente de organizadores e participante |

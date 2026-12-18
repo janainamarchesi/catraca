@@ -139,12 +139,14 @@ Wave 3: F03 + F04   ← implementadas em branches separadas, ao mesmo tempo
 Wave 4: F05
 ```
 
-A wave 3 é a wave paralela exigida. As branches e os PRs serão publicados no GitHub; os links ficam nesta seção depois da publicação:
+A wave 3 é a wave paralela exigida. As duas branches foram criadas a partir do mesmo commit (`f574fc0`) e os commits se intercalam:
 
-- F03 — branch `feat/TICKET-F03-f03-api-parceiros` — PR: _(a publicar)_
-- F04 — branch `feat/TICKET-F04-f04-checkin-painel` — PR: _(a publicar)_
+| Feature | Branch | Primeiro commit | Último commit |
+|---|---|---|---|
+| F03 | `feat/TICKET-F03-f03-api-parceiros` | `2fc48ea` · 2026-12-18 08:27:54 -0300 | `b1cb26d` · 08:33:24 |
+| F04 | `feat/TICKET-F04-f04-checkin-painel` | `c57c721` · 2026-12-18 08:27:55 -0300 | `a5d9e92` · 08:33:00 |
 
-O primeiro commit de cada PR é anterior ao último commit do outro; a prova é o `git log --format="%h %ad" --date=iso` das branches.
+Prova: o primeiro commit de F03 (`08:27:54`) é anterior ao último de F04 (`08:33:00`), e o primeiro de F04 (`08:27:55`) é anterior ao último de F03 (`08:33:24`). Os PRs no GitHub são abertos a partir dessas branches; o merge é decisão humana (o agente não faz merge). Links dos PRs entram aqui depois da publicação do repositório.
 
 ---
 

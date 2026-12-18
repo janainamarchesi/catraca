@@ -34,7 +34,7 @@ Input: SPEC.md, PLAN.md, CONTRACT.md; repositório para checar caminhos e testes
 - **UI-F04-02 com Estornados 0** → aplicado: fixture estornado e pendente.
 - **BE-F04-01 não verificava o ingresso inalterado** → aplicado: o teste confere `checkedIn = false` depois do POST de B.
 - **Consumes genérico** → aplicado: `getOwnedEvent`, `availableSeats`, `panel`.
-- **Status Review vs PLAN Approved** → aplicado: a spec passa a Approved após esta revisão.
+- **Status Review vs PLAN Approved** → pendente de gate humano: a revisão foi consolidada, mas o status da spec permanece `Review` até a aprovação explícita do dono; o PLAN registra a revisão.
 - **Node mínimo** → contestado: os gates usam `node --test tests/`; `engines` declara 18+.
 - **Prerequisites "serviço em localhost" vs testes in-process** → aceito: o contrato é declarativo; os testes sobem um equivalente in-process em porta efêmera.
 

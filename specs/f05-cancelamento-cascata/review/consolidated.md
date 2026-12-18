@@ -37,7 +37,7 @@ Input: SPEC.md, PLAN.md, CONTRACT.md; repositório para checar caminhos e testes
 - **Consumes genérico** → aplicado.
 - **G4/G5 citam `witness-verify`/`witness-mr`** → mantidos como comandos do framework; o gate executável é `npm run gates`.
 - **Prerequisites apontam serviço em localhost** → aceito: contrato declarativo; testes usam app in-process.
-- **G0 com review pendente** → aplicado: este consolidado existe e a spec passa a Approved.
+- **G0 com review pendente** → aplicado em parte: este consolidado existe; a aprovação formal da spec é gate humano e o status permanece `Review`.
 - **PATH do relatório de avaliação** → aplicado: `specs/f05-cancelamento-cascata/evaluation/`.
 
 ## Traceability
