@@ -67,7 +67,7 @@ Cancelar um evento publicado é irreversível e precisa converter todos os ingre
 - [ ] **CA1** — Cancelar um evento publicado o remove da vitrine e da API, recusa novas compras com 404 event_not_available e bloqueia edição e republicação.
 - [ ] **CA2** — Em até 10 segundos contados da resposta do cancelamento, ingressos confirmados viram estornados e pendentes viram cancelados; depois que o gateway responde (45 s após a compra no modo padrão), nenhum status muda. Nos testes, `GATEWAY_TIME_SCALE=0.02` comprime 30–40 s para 600–800 ms; o limite de 10 s é medido com polling, não por leitura instantânea.
 - [ ] **CA3** — Após o cancelamento, o painel mostra Confirmados 0, Pendentes 0, Check-ins 0, Vagas disponíveis 0, Receita R$ 0,00 e Estornados igual ao número de ingressos confirmados no instante do cancelamento, incluindo os que já tinham passado pelo check-in.
-- [ ] **CA4** — No evento cancelado, a página de gestão exibe "Evento cancelado" no lugar do campo de check-in; uma tentativa de POST de check-in responde a mesma mensagem.
+- [ ] **CA4** — No evento cancelado, a página de gestão exibe "Evento cancelado" no lugar do campo de check-in; uma tentativa de POST de check-in com um código válido responde a mesma mensagem. Um código inexistente continua seguindo a primeira condição de R10 ("Ingresso inválido para este evento").
 - [ ] **CA5** — O cancelamento de F05 converte ingressos de F02 (pendente para cancelado, confirmado para estornado) e ignora a resposta tardia do gateway.
 - [ ] **CA6** — Após o cancelamento, o painel de F04 mostra Confirmados 0, Pendentes 0, Check-ins 0, Vagas 0, Receita 0 e Estornados N.
 
