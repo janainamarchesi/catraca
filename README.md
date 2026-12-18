@@ -43,7 +43,7 @@ Remove o container, a rede e o volume de dados do projeto. Depois do down, nenhu
 npm run gates
 ```
 
-Roda `npm run lint` (checagem sintática de todos os módulos) e `npm test` (`node:test`, 31 testes). Não instala nada.
+Roda `npm run lint` (checagem sintática de todos os módulos) e `npm test` (`node:test`). Não instala nada. A main tem 19 testes antes do merge da wave paralela; com as branches F03 e F04 integradas, o conjunto tem 32 testes (6 F01 + 7 F02 + 7 F03 + 6 F04 + 6 F05, incluindo os cross-feature).
 
 ---
 
