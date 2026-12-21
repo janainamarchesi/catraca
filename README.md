@@ -112,9 +112,9 @@ Cada pasta de feature contém:
 | F02 | `f4f23f7` | [`evaluation/2026-12-18-f4f23f7.md`](specs/f02-compra-assincrona/evaluation/2026-12-18-f4f23f7.md) |
 | F03 | `b1cb26d` | [`evaluation/2026-12-18-b1cb26d.md`](specs/f03-api-parceiros/evaluation/2026-12-18-b1cb26d.md) |
 | F04 | `a5d9e92` | [`evaluation/2026-12-18-a5d9e92.md`](specs/f04-checkin-painel/evaluation/2026-12-18-a5d9e92.md) |
-| F05 | `497bfc3` | [`evaluation/2026-12-18-497bfc3.md`](specs/f05-cancelamento-cascata/evaluation/2026-12-18-497bfc3.md) |
+| F05 | `7c79d1c` | [`evaluation/2026-12-21-7c79d1c.md`](specs/f05-cancelamento-cascata/evaluation/2026-12-21-7c79d1c.md) |
 
-A primeira avaliação de F05 (`2026-12-18-ad89580.md`) reprovou CA4 na leitura de que qualquer POST deveria responder "Evento cancelado". O critério foi esclarecido para **código válido** — o caso do Fluxo do avaliador (C6) e compatível com a precedência de R10, em que código inexistente é a primeira condição — e a feature foi reavaliada; o relatório mais recente é o que o `state.json` aponta.
+A primeira avaliação de F05 (`2026-12-18-ad89580.md`) reprovou CA4 na leitura de que qualquer POST deveria responder "Evento cancelado". O critério foi esclarecido para **código válido** — o caso do Fluxo do avaliador (C6) e compatível com a precedência de R10, em que código inexistente é a primeira condição. As auditorias seguintes fecharam lacunas de teste (check-in no estorno, código inválido, contagem no 404, ausência do formulário de edição e isolamento); o relatório mais recente aprova todos os itens de contrato e é o que o `state.json` aponta. G4 (code review separado) e G5 (MR) ficam como ressalvas de processo; G5 depende da publicação no GitHub.
 
 ---
 

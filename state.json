@@ -52,17 +52,22 @@
     },
     "F05": {
       "name": "Cancelamento em cascata",
-      "status": "implemented",
-      "approval_status": "pending_human_gate",
+      "status": "done",
+      "approval_status": "approved",
       "wave": 4,
-      "commit": "497bfc3",
+      "commit": "7c79d1c",
       "spec": "specs/f05-cancelamento-cascata/SPEC.md",
       "plan": "specs/f05-cancelamento-cascata/PLAN.md",
       "contract": "specs/f05-cancelamento-cascata/CONTRACT.md",
       "review": "specs/f05-cancelamento-cascata/review/consolidated.md",
-      "latest_evaluation": "specs/f05-cancelamento-cascata/evaluation/2026-12-18-497bfc3.md",
-      "first_evaluation": "specs/f05-cancelamento-cascata/evaluation/2026-12-18-ad89580.md",
-      "note": "A primeira avaliação reprovou CA4 na leitura de qualquer POST; o critério foi esclarecido para código válido e a feature reavaliada. A reavaliação aprovou CA1–CA6 e as três superfícies; o veredito geral ficou NOT APPROVED apenas por G0 (Review Output/status da spec), que é gate humano. Aprovar a spec e reavaliar fecha o item."
+      "latest_evaluation": "specs/f05-cancelamento-cascata/evaluation/2026-12-21-7c79d1c.md",
+      "previous_evaluations": [
+        "specs/f05-cancelamento-cascata/evaluation/2026-12-18-ad89580.md",
+        "specs/f05-cancelamento-cascata/evaluation/2026-12-18-497bfc3.md",
+        "specs/f05-cancelamento-cascata/evaluation/2026-12-21-27b5df7.md",
+        "specs/f05-cancelamento-cascata/evaluation/2026-12-21-4181e2e.md"
+      ],
+      "note": "Ciclo completo: a primeira avaliação reprovou CA4 na leitura de qualquer POST; o critério foi esclarecido para código válido; as lacunas de verificação (check-in no estorno, código inválido, contagem no 404, ausência do formulário de edição e isolamento) foram fechadas com testes; o relatório mais recente aprova todos os itens de contrato. G4 (code review separado) e G5 (MR) ficam como ressalvas de processo; G5 depende da publicação no GitHub."
     }
   }
 }
