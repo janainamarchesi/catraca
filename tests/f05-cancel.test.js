@@ -133,6 +133,8 @@ test('CA3 — painel pós-cancelamento zera e conta estornados', async () => {
     const { organizer, event } = await setupCancellable(app);
     const page = await organizer.text(`/organizer/events/${event.id}`);
     const body = normalize(page.body);
+    assert.doesNotMatch(body, new RegExp(`/organizer/events/${event.id}/edit`));
+    assert.doesNotMatch(body, /name="name"/);
     assert.match(body, /data-testid="panel-confirmed">0</);
     assert.match(body, /data-testid="panel-pending">0</);
     assert.match(body, /data-testid="panel-checkins">0</);
@@ -216,6 +218,21 @@ test('CA5 — converte ingressos de F02 e ignora resposta tardia', async () => {
     assert.equal((await (await apiGetTicket(app.base, confirmed.ticketId)).json()).status, 'refunded');
     await new Promise((resolve) => setTimeout(resolve, 1200));
     assert.equal((await (await apiGetTicket(app.base, pending.ticketId)).json()).status, 'cancelled');
+  } finally {
+    await app.close();
+  }
+});
+
+test('CA7 — outro organizador não cancela o evento de A', async () => {
+  const app = await startApp({ gatewayTimeScale: 0.02 });
+  try {
+    const a = await loginApp(app.base, 'organizerA');
+    const event = await createPublishedEvent(a, { name: 'Evento Protegido', capacity: 2 });
+    const b = await loginApp(app.base, 'organizerB');
+    const response = await b.postForm(`/organizer/events/${event.id}/cancel`, {});
+    assert.equal(response.status, 404);
+    const stored = app.store.state.events.find((e) => e.id === event.id);
+    assert.equal(stored.status, 'published');
   } finally {
     await app.close();
   }
