@@ -1,6 +1,6 @@
 # Spec: F01 — Núcleo de eventos, contas e isolamento
 
-> **Status**: Review
+> **Status**: Approved
 > **Author**: Agente implementador (Claude Code) · **Date**: 2026-12-17 · **Ticket**: TICKET-F01
 > **PRD feature**: F01 — Núcleo de eventos, contas e isolamento · doc: `docs/PRD.md`
 > **Repos impacted**: catraca
@@ -133,8 +133,8 @@ Nenhum ponto em aberto. As decisões técnicas necessárias estão nos ADRs e n�
 
 | Stage | Reviewer | Findings | State |
 |---|---|---|---|
-| Comprehension | `witness-goldfish-comprehension` | — | pending |
-| Design critique | `witness-goldfish-design` | — | pending |
-| Structure | `witness-goldfish-structural` | — | pending |
-| Verification | `witness-goldfish-verification-coverage` | — | pending |
-| Readiness | `witness-goldfish-impl-readiness` | — | pending |
+| Comprehension | `witness-goldfish-comprehension` (essentials) | consolidado | applied |
+| Design critique | `witness-goldfish-design` | — | not run (essentials) |
+| Structure | `witness-goldfish-structural` | — | not run (essentials) |
+| Verification | `witness-goldfish-verification-coverage` (essentials) | consolidado | applied |
+| Readiness | `witness-goldfish-impl-readiness` (essentials) | consolidado | applied / accepted trade-off |
