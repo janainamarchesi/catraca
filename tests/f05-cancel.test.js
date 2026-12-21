@@ -62,12 +62,14 @@ test('CA1 — cancelado sai da vitrine/API, recusa compra 404 e bloqueia ediçã
     const events = await list.json();
     assert.equal(events.some((e) => e.id === event.id), false);
 
+    const beforeBuy = app.store.state.tickets.length;
     const buy = await apiPostPurchase(app.base, event.id, {
       buyerEmail: 'depois@example.com',
       cardNumber: '4000000000000001',
     });
     assert.equal(buy.status, 404);
     assert.deepEqual(await buy.json(), { error: 'event_not_available' });
+    assert.equal(app.store.state.tickets.length, beforeBuy);
 
     const edit = await organizer.postForm(`/organizer/events/${event.id}/edit`, {
       name: 'Tentativa',
@@ -90,18 +92,18 @@ test('CA2 — cascata em ≤10 s e resposta tardia do gateway não muda status',
   const app = await startApp({ gatewayTimeScale: 0.02 });
   try {
     const { organizer, confirmed, pending } = await setupCancellable(app);
-    const refunded = await waitFor(async () => {
-      const response = await apiGetTicket(app.base, confirmed.ticketId);
-      const body = await response.json();
-      return body.status === 'refunded' ? body : null;
+    const window = await waitFor(async () => {
+      const [refundedResponse, cancelledResponse] = await Promise.all([
+        apiGetTicket(app.base, confirmed.ticketId),
+        apiGetTicket(app.base, pending.ticketId),
+      ]);
+      const refunded = await refundedResponse.json();
+      const cancelled = await cancelledResponse.json();
+      return refunded.status === 'refunded' && cancelled.status === 'cancelled'
+        ? { refunded, cancelled }
+        : null;
     }, 10000);
-    assert.ok(refunded, 'confirmado deve virar estornado em até 10 s');
-    const cancelled = await waitFor(async () => {
-      const response = await apiGetTicket(app.base, pending.ticketId);
-      const body = await response.json();
-      return body.status === 'cancelled' ? body : null;
-    }, 10000);
-    assert.ok(cancelled, 'pendente deve virar cancelado em até 10 s');
+    assert.ok(window, 'a cascata deve concluir em uma única janela de até 10 s');
 
     // 0003 schedules 600–800 ms at this scale; wait past it.
     await new Promise((resolve) => setTimeout(resolve, 1200));
@@ -142,6 +144,46 @@ test('CA3 — painel pós-cancelamento zera e conta estornados', async () => {
   }
 });
 
+test('CA3b — confirmado com check-in também vira estornado e Check-ins zera', async () => {
+  const app = await startApp({ gatewayTimeScale: 0.02 });
+  try {
+    const organizer = await loginApp(app.base, 'organizerA');
+    const event = await createPublishedEvent(organizer, {
+      name: 'Cancelamento com Check-in',
+      capacity: 3,
+      price: 100,
+    });
+
+    const firstPurchase = await apiPostPurchase(app.base, event.id, {
+      buyerEmail: 'checkin1@example.com',
+      cardNumber: '4000000000000001',
+    });
+    const first = await firstPurchase.json();
+    await waitStatus(app, first.ticketId, 'confirmed');
+    const secondPurchase = await apiPostPurchase(app.base, event.id, {
+      buyerEmail: 'checkin2@example.com',
+      cardNumber: '4000000000000001',
+    });
+    const second = await secondPurchase.json();
+    await waitStatus(app, second.ticketId, 'confirmed');
+
+    const checkin = await organizer.postForm(`/organizer/events/${event.id}/checkin`, {
+      code: first.code,
+    });
+    assert.match(normalize(await checkin.text()), /Entrada liberada/);
+
+    await organizer.postForm(`/organizer/events/${event.id}/cancel`, {});
+    const page = await organizer.text(`/organizer/events/${event.id}`);
+    const body = normalize(page.body);
+    assert.match(body, /data-testid="panel-refunded">2</);
+    assert.match(body, /data-testid="panel-checkins">0</);
+    assert.match(body, /data-testid="panel-confirmed">0</);
+    assert.match(body, /data-testid="panel-revenue">R\$ 0,00</);
+  } finally {
+    await app.close();
+  }
+});
+
 test('CA4 — check-in de evento cancelado responde Evento cancelado', async () => {
   const app = await startApp({ gatewayTimeScale: 0.02 });
   try {
@@ -156,6 +198,11 @@ test('CA4 — check-in de evento cancelado responde Evento cancelado', async () 
     });
     assert.equal(response.status, 200);
     assert.match(normalize(await response.text()), /data-testid="checkin-message"><strong>Evento cancelado<\/strong>/);
+
+    const unknown = await organizer.postForm(`/organizer/events/${event.id}/checkin`, {
+      code: 'ZZZZZZZZ',
+    });
+    assert.match(normalize(await unknown.text()), /Ingresso inválido para este evento/);
   } finally {
     await app.close();
   }
