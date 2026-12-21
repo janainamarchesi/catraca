@@ -15,7 +15,14 @@ Formato inspirado em Keep a Changelog; cada entrada cita o ticket da feature e o
 - Documentação Chain of Custody: PRD, evidências, cinco ADRs, tracker e fonte normalizada.
 - Spec Witness: spec, plano, contrato, review Goldfish e avaliação independente por feature.
 
+### Wave paralela
+
+- F03 e F04 implementadas em branches separadas e integradas por PRs:
+  - [#1 feat(F03): API de parceiros](https://github.com/janainamarchesi/catraca/pull/1) — merge `d9ecd43`
+  - [#2 feat(F04): check-in e painel](https://github.com/janainamarchesi/catraca/pull/2) — merge `e12f7ed`
+
 ### Notas de operação
 
 - `GATEWAY_TIME_SCALE=1` é o modo do avaliador; valores menores são apenas para testes automatizados.
 - `scripts/down.sh` remove o volume de dados; o próximo `up` recria a seed.
+- No Windows com execution policy restrita, use `npm.cmd run gates` em vez de `npm run gates`.

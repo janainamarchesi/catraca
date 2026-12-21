@@ -1,7 +1,8 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-21",
   "project": "Catraca MVP",
+  "repository": "https://github.com/janainamarchesi/catraca",
   "prd": "docs/PRD.md",
   "features": {
     "F01": {
@@ -32,6 +33,8 @@
       "wave": 3,
       "commit": "b1cb26d",
       "branch": "feat/TICKET-F03-f03-api-parceiros",
+      "pr": "https://github.com/janainamarchesi/catraca/pull/1",
+      "merged_commit": "d9ecd43",
       "spec": "specs/f03-api-parceiros/SPEC.md",
       "plan": "specs/f03-api-parceiros/PLAN.md",
       "contract": "specs/f03-api-parceiros/CONTRACT.md",
@@ -44,6 +47,8 @@
       "wave": 3,
       "commit": "a5d9e92",
       "branch": "feat/TICKET-F04-f04-checkin-painel",
+      "pr": "https://github.com/janainamarchesi/catraca/pull/2",
+      "merged_commit": "e12f7ed",
       "spec": "specs/f04-checkin-painel/SPEC.md",
       "plan": "specs/f04-checkin-painel/PLAN.md",
       "contract": "specs/f04-checkin-painel/CONTRACT.md",

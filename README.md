@@ -1,5 +1,7 @@
 # Catraca
 
+**Repositório público:** https://github.com/janainamarchesi/catraca
+
 MVP de venda de ingressos para eventos pequenos, construído em modo agente com **Chain of Custody** (design docs) e **Spec Witness** (spec → revisão Goldfish → plano/contrato → implementação → avaliação independente).
 
 O produto cobre o brief do desafio: vitrine, conta de participante, compra de um ingresso com gateway simulado assíncrono, área de organizador com check-in/painel/cancelamento e API de parceiros com contrato fixo.
@@ -43,7 +45,7 @@ Remove o container, a rede e o volume de dados do projeto. Depois do down, nenhu
 npm run gates
 ```
 
-Roda `npm run lint` (checagem sintática de todos os módulos) e `npm test` (`node:test`). Não instala nada. A main tem 21 testes antes do merge da wave paralela; com as branches F03 e F04 integradas, o conjunto tem 34 testes (6 F01 + 7 F02 + 7 F03 + 6 F04 + 8 F05, incluindo os cross-feature).
+Roda `npm run lint` (checagem sintática de todos os módulos) e `npm test` (`node:test`). Não instala nada. A main integrada tem **34 testes** (6 F01 + 7 F02 + 7 F03 + 6 F04 + 8 F05, incluindo os cross-feature). No Windows com execution policy restrita, use `npm.cmd run gates`.
 
 ---
 
@@ -158,7 +160,12 @@ A wave 3 é a wave paralela exigida. As duas branches foram criadas a partir do 
 | F03 | `feat/TICKET-F03-f03-api-parceiros` | `2fc48ea` · 2026-12-18 08:27:54 -0300 | `b1cb26d` · 08:33:24 |
 | F04 | `feat/TICKET-F04-f04-checkin-painel` | `c57c721` · 2026-12-18 08:27:55 -0300 | `a5d9e92` · 08:33:00 |
 
-Prova: o primeiro commit de F03 (`08:27:54`) é anterior ao último de F04 (`08:33:00`), e o primeiro de F04 (`08:27:55`) é anterior ao último de F03 (`08:33:24`). Os PRs no GitHub são abertos a partir dessas branches; o merge é decisão humana (o agente não faz merge). Links dos PRs entram aqui depois da publicação do repositório.
+Prova: o primeiro commit de F03 (`08:27:54`) é anterior ao último de F04 (`08:33:00`), e o primeiro de F04 (`08:27:55`) é anterior ao último de F03 (`08:33:24`).
+
+PRs mergeados:
+
+- F03 — [#1 feat(F03): API de parceiros](https://github.com/janainamarchesi/catraca/pull/1) — merge `d9ecd43`
+- F04 — [#2 feat(F04): check-in e painel](https://github.com/janainamarchesi/catraca/pull/2) — merge `e12f7ed`
 
 ---
 
